@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student & Employee Management System</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #222;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #cbd5e1;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .card h2 {
+            color: #172554;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .form-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            margin-bottom: 20px;
+            color: #172554;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .table-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            overflow-x: auto;
+        }
+
+        .table-section h2 {
+            color: #172554;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+        }
+
+        .delete-btn:hover {
+            background: #b91c1c;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+
+    <header>
+        <h1>Student & Employee Management System</h1>
+        <p>Manage records easily and efficiently</p>
+    </header>
+
+
+    <div class="container">
+
+        <!-- DASHBOARD -->
+
+        <div class="dashboard">
+
+            <div class="card">
+                <h2>Total Records</h2>
+                <p id="totalRecords">0</p>
+            </div>
+
+            <div class="card">
+                <h2>Students</h2>
+                <p id="studentCount">0</p>
+            </div>
+
+            <div class="card">
+                <h2>Employees</h2>
+                <p id="employeeCount">0</p>
+            </div>
+
+        </div>
+
+
+        <!-- ADD RECORD -->
+
+        <div class="form-section">
+
+            <h2>Add Student / Employee</h2>
+
+            <div class="form-grid">
+
+                <input
+                    type="text"
+                    id="name"
+                    placeholder="Enter Name"
+                >
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter Email"
+                >
+
+                <input
+                    type="text"
+                    id="phone"
+                    placeholder="Enter Phone Number"
+                >
+
+                <select id="type">
+
+                    <option value="">
+                        Select Type
+                    </option>
+
+                    <option value="Student">
+                        Student
+                    </option>
+
+                    <option value="Employee">
+                        Employee
+                    </option>
+
+                </select>
+
+                <input
+                    type="text"
+                    id="department"
+                    placeholder="Enter Department"
+                >
+
+                <button onclick="addRecord()">
+                    Add Record
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- RECORDS TABLE -->
+
+        <div class="table-section">
+
+            <h2>Records</h2>
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Type</th>
+                        <th>Department</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="recordTable">
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        // Store records loaded from SQLite database
+        let records = [];
+
+
+        // --------------------------------
+        // LOAD RECORDS FROM DATABASE
+        // --------------------------------
+
+        async function loadRecords() {
+
+            try {
+
+                const response = await fetch("/api/records");
+
+                if (!response.ok) {
+                    throw new Error("Failed to load records");
+                }
+
+                records = await response.json();
+
+                displayRecords();
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+                alert("Unable to load records from database.");
+
+            }
+        }
+
+
+        // --------------------------------
+        // ADD RECORD
+        // --------------------------------
+
+        async function addRecord() {
+
+            const name =
+                document.getElementById("name").value.trim();
+
+            const email =
+                document.getElementById("email").value.trim();
+
+            const phone =
+                document.getElementById("phone").value.trim();
+
+            const type =
+                document.getElementById("type").value;
+
+            const department =
+                document.getElementById("department").value.trim();
+
+
+            // Check fields
+
+            if (
+                name === "" ||
+                email === "" ||
+                phone === "" ||
+                type === "" ||
+                department === ""
+            ) {
+
+                alert("Please fill all fields.");
+
+                return;
+            }
+
+
+            try {
+
+                const response = await fetch(
+                    "/api/records",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+
+                            name: name,
+
+                            email: email,
+
+                            phone: phone,
+
+                            type: type,
+
+                            department: department
+
+                        })
+                    }
+                );
+
+
+                const result = await response.json();
+
+
+                if (!response.ok) {
+
+                    alert(
+                        result.error ||
+                        "Failed to add record."
+                    );
+
+                    return;
+                }
+
+
+                // Clear form
+
+                document.getElementById("name").value = "";
+
+                document.getElementById("email").value = "";
+
+                document.getElementById("phone").value = "";
+
+                document.getElementById("type").value = "";
+
+                document.getElementById("department").value = "";
+
+
+                // Reload records from database
+
+                loadRecords();
+
+
+                alert("Record added successfully!");
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+                alert(
+                    "Something went wrong while adding the record."
+                );
+
+            }
+        }
+
+
+        // --------------------------------
+        // DISPLAY RECORDS
+        // --------------------------------
+
+        function displayRecords() {
+
+            const table =
+                document.getElementById("recordTable");
+
+
+            table.innerHTML = "";
+
+
+            if (records.length === 0) {
+
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="empty-message">
+                            No records found.
+                        </td>
+                    </tr>
+                `;
+
+                updateDashboard();
+
+                return;
+            }
+
+
+            records.forEach(function(record) {
+
+                const row =
+                    document.createElement("tr");
+
+
+                row.innerHTML = `
+
+                    <td>${record.id}</td>
+
+                    <td>${record.name}</td>
+
+                    <td>${record.email}</td>
+
+                    <td>${record.phone}</td>
+
+                    <td>${record.type}</td>
+
+                    <td>${record.department}</td>
+
+                    <td>
+
+                        <button
+                            class="delete-btn"
+                            onclick="deleteRecord(${record.id})">
+
+                            Delete
+
+                        </button>
+
+                    </td>
+
+                `;
+
+
+                table.appendChild(row);
+
+            });
+
+
+            updateDashboard();
+        }
+
+
+        // --------------------------------
+        // DELETE RECORD
+        // --------------------------------
+
+        async function deleteRecord(id) {
+
+            const confirmDelete =
+                confirm(
+                    "Are you sure you want to delete this record?"
+                );
+
+
+            if (!confirmDelete) {
+                return;
+            }
+
+
+            try {
+
+                const response = await fetch(
+                    `/api/records/${id}`,
+                    {
+                        method: "DELETE"
+                    }
+                );
+
+
+                const result =
+                    await response.json();
+
+
+                if (!response.ok) {
+
+                    alert(
+                        result.error ||
+                        "Failed to delete record."
+                    );
+
+                    return;
+                }
+
+
+                // Reload records
+
+                loadRecords();
+
+
+                alert("Record deleted successfully!");
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+                alert(
+                    "Something went wrong while deleting the record."
+                );
+
+            }
+        }
+
+
+        // --------------------------------
+        // UPDATE DASHBOARD
+        // --------------------------------
+
+        function updateDashboard() {
+
+            document.getElementById(
+                "totalRecords"
+            ).textContent = records.length;
+
+
+            document.getElementById(
+                "studentCount"
+            ).textContent =
+
+                records.filter(function(record) {
+
+                    return record.type === "Student";
+
+                }).length;
+
+
+            document.getElementById(
+                "employeeCount"
+            ).textContent =
+
+                records.filter(function(record) {
+
+                    return record.type === "Employee";
+
+                }).length;
+
+        }
+
+
+        // --------------------------------
+        // START APPLICATION
+        // --------------------------------
+
+        loadRecords();
+
+    </script>
+
+</body>
+
+</html>
